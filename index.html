@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027法國漫遊日記｜11天10夜</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f1e4;color:#263c43;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}header{padding:20px 16px 12px;background:#fff9ed;border-bottom:1px solid #d6c9b0}h1{font-family:Georgia,"Noto Serif TC",serif;font-size:clamp(23px,5vw,39px);margin:0;color:#194b56;line-height:1.3}small{color:#596a69}nav{display:flex;gap:8px;overflow-x:auto;padding:12px 12px 8px;scrollbar-width:thin;background:#fff9ed;position:sticky;top:0;z-index:5}button{font:inherit;cursor:pointer;color:inherit}nav button{flex:0 0 auto;border:1px solid #c8b99d;background:#fffdf6;border-radius:12px;padding:8px 13px;min-width:64px;line-height:1.4}nav button.active{background:#176d77;color:white;border-color:#176d77}nav b,nav span{display:block}main{max-width:980px;margin:auto;padding:12px}h2{font-size:23px;margin:6px 0}details{background:#fffaf0;border:1px solid #d8cbb1;border-radius:12px;padding:12px;margin:10px 0}summary{cursor:pointer;font-weight:700}p{line-height:1.65;margin:8px 0}.map{position:relative;overflow:hidden;border:2px solid #c9b994;border-radius:18px;background:#d8e9dc;box-shadow:0 4px 14px #4c44351c}.map canvas{display:block;width:100%;height:auto}.pin{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:50%;width:36px;height:36px;background:#c83d30;color:white;font-weight:800;font-size:18px;box-shadow:0 0 0 3px #fff4d8,0 2px 6px #603c33;z-index:2}.pin:focus,.pin:hover{background:#8c2924}.pin.selected{background:#176d77;box-shadow:0 0 0 4px #fff}.mapnote{font-size:12px;color:#586967;margin:6px 2px}.stop{background:#fffaf0;border:1px solid #dfd1b6;border-radius:12px;margin:8px 0;padding:12px;scroll-margin-top:85px}.stop button{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;width:100%;padding:0;font-weight:700}.num{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:#c83d30;color:white}.time{font-size:13px;color:#a43d27;white-space:nowrap}.desc{margin:9px 0 0 38px;line-height:1.6}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}a{color:#126575}a.maplink{font-size:13px;border:1px solid #b5c5bd;border-radius:8px;padding:6px 10px;text-decoration:none;background:#fff}.popup{position:fixed;inset:0;background:#1a303a77;z-index:10;display:grid;place-items:center;padding:18px}.popup[hidden]{display:none}.dialog{width:min(440px,100%);background:#fffaf0;border-radius:18px;padding:20px;box-shadow:0 10px 35px #0004}.close{float:right;border:0;background:#e9dfcb;border-radius:50%;width:34px;height:34px;font-size:22px}.tag{color:#a43d27;font-weight:700}footer{font-size:12px;color:#596a69;padding:14px 0 25px;line-height:1.6}@media(min-width:700px){main{padding:20px}.pin{width:42px;height:42px}} 
+</style></head><body>
+<header><h1>2027法國漫遊日記｜11天10夜</h1><small>Paris · Avignon · 22 janvier – 1 février 2027</small></header>
+<nav id="days" aria-label="選擇日期"></nav><main><h2 id="heading"></h2><details open><summary>當日遊玩區域</summary><p id="area"></p></details>
+<div class="map" id="map"><canvas id="art" width="900" height="720" aria-label="繪本式行程示意地圖"></canvas><div id="pins"></div></div>
+<div class="mapnote">繪本式示意地圖，非比例地理位置。點選數字查看介紹；實際導航請使用各站的地圖連結。</div>
+<h2>當日行程</h2><div id="stops"></div><footer>行程與時間依提供的 PDF 整理；未提供時間者不另行推定。店家與景點介紹為一般性簡介，實際營業時間、分店及交通請出發前確認。部分地點未指定地址，導航連結採名稱搜尋。</footer></main>
+<div class="popup" id="popup" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="popTitle"><button class="close" id="close" aria-label="關閉">×</button><div class="tag" id="popTime"></div><h2 id="popTitle"></h2><p id="popDesc"></p><div id="popLink"></div></div></div>
+<script>
+// Each stop: [名稱, 時間, 介紹, 類型, 地圖搜尋字串（可省略）]
+// 類型：tower, church, arch, museum, cafe, food, hotel, park, market, train, street, home, plane, bridge
+const days=[
+["1/22","巴黎","蒙馬特的山坡街區充滿畫家、咖啡館與小巷。從小丘廣場開始，慢慢感受老巴黎的氣氛。",[
+["蒙馬特B酒店","","今日住宿據點。原行程未列出完整飯店名稱，請依訂房確認單核對地址。","hotel","Montmartre Paris"],
+["小丘廣場 Place du Tertre","","蒙馬特著名的畫家廣場，常可見街頭畫家替旅人作畫。周圍有許多小餐館與咖啡館。","street","Place du Tertre Paris"],
+["Le Poulbot","13:00 午餐","蒙馬特的法式小餐館，可感受傳統巴黎小酒館氛圍。實際菜單與供應品項以店家公告為準。","food","Le Poulbot Paris"]
+]],
+["1/23","巴黎","從巴黎鐵塔與戰神廣場出發，接著前往凱旋門及香榭大道。今日以巴黎經典地標與街景為主。",[
+["巴黎鐵塔","","巴黎最具代表性的地標之一，鐵製塔身俯瞰塞納河。可從戰神廣場欣賞完整塔景。","tower","Tour Eiffel Paris"],
+["戰神廣場 Champ de Mars","","鐵塔南側的長形綠地，適合散步與拍攝鐵塔。部分區域可能因活動或維護而管制。","park","Champ de Mars Paris"],
+["凱旋門","","紀念法國軍事歷史的拱門，位於戴高樂廣場中央。可欣賞放射狀大道與凱旋門雕刻。","arch","Arc de Triomphe Paris"],
+["香榭大道","","連接凱旋門與協和廣場方向的著名大道。沿途有商店、咖啡館與寬闊人行道。","street","Avenue des Champs-Élysées Paris"],
+["Popu Bistro à Pizza","午餐","以披薩為主的餐廳，適合安排輕鬆午餐。口味及每日供應以現場菜單為準。","food","Popu Bistro à Pizza Paris"],
+["L’Entrecôte de Paris","晚餐","原行程安排巴黎牛排晚餐。店家名稱與分店請依實際訂位資料確認。","food","L'Entrecôte de Paris Paris"]
+]],
+["1/24","巴黎","今日以羅浮宮、杜樂麗花園與橘園美術館為主。兩座美術館之間可穿過花園，留意預約入場時間。",[
+["羅浮宮","09:00 入場","羅浮宮收藏跨越多個文明與時期的藝術作品。玻璃金字塔是辨識度極高的入口景觀。","museum","Musée du Louvre Paris"],
+["杜樂麗花園","","位於羅浮宮與協和廣場之間的法式花園。筆直步道與水池適合短暫休息。","park","Jardin des Tuileries Paris"],
+["Guli 中餐館","12:30 午餐","行程安排中式午餐。店名依原行程記載，請以訂位資料確認店家與地址。","food","Guli restaurant chinois Paris"],
+["橘園美術館","15:30 入場","橘園以莫內大型《睡蓮》系列聞名。橢圓形展廳呈現沉浸式的光線與水景。","museum","Musée de l'Orangerie Paris"],
+["Saigon Vietnam 8e","18:30 晚餐","行程安排越南料理晚餐，可留意河粉與越式家常菜。實際店名、地址及菜單請以訂位資訊為準。","food","Saigon Vietnam restaurant Paris 8"]
+]],
+["1/25","巴黎","今日穿梭左岸、聖母院周邊與瑪黑區。從藝術材料店出發，體驗塞納河兩岸的街區風情。",[
+["Magasin Sennelier","","巴黎知名藝術材料店，販售繪畫與創作用品。傳統店面本身也很有老巴黎氣氛。","street","Magasin Sennelier Paris"],
+["巴黎聖母院","","坐落於西堤島的哥德式主教座堂。可欣賞西側立面與周邊河岸景色。","church","Cathédrale Notre-Dame de Paris"],
+["瑪黑區","","歷史街區有許多小巷、博物館與獨立商店。適合以散步方式探索。","street","Le Marais Paris"],
+["La Crème de Paris","午餐","以可麗餅等甜鹹料理聞名的餐飲選擇。可依現場菜單選擇口味。","food","La Crème de Paris"],
+["Au Bourguignon du Marais","19:00 晚餐","供應經典法式料理的餐廳，行程特別安排勃艮第風味。可留意燉牛肉等傳統菜色是否供應。","food","Au Bourguignon du Marais Paris"]
+]],
+["1/26","巴黎","今日分組活動：M 和 C 前往拉法葉與春天百貨，S 和 D 前往法國鑄幣廠。下午會合後安排晚餐。",[
+["拉法葉百貨（M、C）","","巴黎歌劇院附近的百貨公司，著名圓頂與樓層空間值得欣賞。可安排購物與休息。","museum","Galeries Lafayette Paris Haussmann"],
+["春天百貨（M、C）","","巴黎老牌百貨，鄰近拉法葉百貨。可探索時裝與百貨空間。","street","Printemps Haussmann Paris"],
+["法國鑄幣廠（S、D）","","塞納河左岸的巴黎鑄幣廠歷史建築。館內展覽與開放情況請事先確認。","museum","Monnaie de Paris"],
+["午餐","","各組自行安排午餐。原行程未指定店家與時間。","food"],
+["下午會合","","會合地點與時間尚未指定。請事先與同行者確認。","street"],
+["Zakuro","17:45 晚餐","行程指定的晚餐店家。原表未提供完整地址與菜單，請以訂位資訊核對。","food","Zakuro Paris"]
+]],
+["1/27","巴黎 → 亞維儂","今日從巴黎搭乘 TGV 前往亞維儂，抵達後入住 Hôtel Le Bristol。晚上在教皇宮前的餐廳用餐。",[
+["TGV 前往亞維儂","12:00 搭車；12:38～3:43","原表同時記載 12:00 搭 TGV 與 12:38～3:43，時間有歧義。請以車票確認出發站、出發及抵達時間。","train","Avignon TGV station"],
+["Hôtel Le Bristol","","亞維儂的住宿據點。入住時間與地址請以訂房確認單為準。","hotel","Hôtel Le Bristol Avignon"],
+["來我家坐坐","","原行程安排此活動，未提供地址或時間。請自行確認會合地點。","home"],
+["Le Carré du Palais","18:00 晚餐","位於教皇宮前的餐飲場所，可欣賞廣場周邊景觀。實際營業及菜單以店家公告為準。","food","Le Carré du Palais Avignon"]
+]],
+["1/28","亞維儂","今日探索亞維儂老城的農產市集、巷弄、教皇宮與斷橋。中午安排河邊野餐，下午在咖啡廳休息。",[
+["農產市集","","亞維儂的農產市集可欣賞當地食材與攤位。原行程未指定市集名稱，請先確認營業地點。","market","Les Halles Avignon"],
+["老城巷弄","","亞維儂城牆內有許多石板小巷與歷史建築。適合慢步探索街區。","street","Vieil Avignon"],
+["教皇宮 Palais des Papes","","宏偉的哥德式宮殿是亞維儂代表性地標。昔日曾作為教皇的居所。","museum","Palais des Papes Avignon"],
+["河邊野餐三明治","午餐","安排在河邊享用三明治。野餐地點與時間尚未指定，請視天氣調整。","food"],
+["亞維儂斷橋 Pont Saint-Bénézet","","著名的亞維儂斷橋延伸至隆河中。殘存的橋段與河景構成經典城市景觀。","bridge","Pont Saint-Bénézet Avignon"],
+["咖啡廳","下午茶","下午安排咖啡廳休息。店家尚未指定，可依當日情況選擇。","cafe"],
+["在家吃晚餐","晚餐","今晚在住宿處用餐。","home"]
+]],
+["1/29","亞維儂","今日安排蒙特皮埃—佩魯走廊及戲劇廣場市集。原表地名照錄，實際地點需再確認。",[
+["蒙特皮埃－佩魯走廊","","此名稱依原行程照錄，尚無法確定對應地點。請確認法文名稱及地址後再導航。","street"],
+["La Morue","12:00 午餐","原行程指定午餐店家 La Morue。實際地址、菜色與訂位請以店家資訊確認。","food","La Morue Avignon"],
+["戲劇廣場市集","","原行程安排戲劇廣場市集。確切市集名稱、位置與開市時間尚待確認。","market"],
+["晚餐","隨意","晚餐未指定餐廳，可依當日情況安排。","food"]
+]],
+["1/30","亞維儂","今日以假日二手市集與超市採買為主。午餐野餐，晚上回住宿處煮義大利麵。",[
+["假日二手市集","","可尋找舊物、古董與生活小物。原表未指定市集名稱，請先確認地點及營業時間。","market"],
+["超市","","採買野餐與晚餐食材。原行程未指定超市分店。","market"],
+["野餐三明治","午餐","以三明治作為野餐午餐。野餐地點尚未指定。","food"],
+["在家吃義大利麵","晚餐","回住宿處享用義大利麵。","home"]
+]],
+["1/31","亞維儂 → 巴黎","今日搭 TGV 返回巴黎，下午回到蒙馬特B酒店。請依車票核對車站與時間。",[
+["TGV 返回巴黎","12:06～3:21","原表記載此時間區間，下午抵達巴黎。請依車票確認完整的 24 小時制時間與抵達車站。","train","Avignon TGV station"],
+["蒙馬特B酒店","下午","返回巴黎的住宿據點。完整飯店名稱與地址請依訂房確認單核對。","hotel","Montmartre Paris"]
+]],
+["2/1","巴黎 → 台北","今日為返程日，從巴黎前往機場搭機回台北。原行程未列出機場名稱，請依機票確認。",[
+["機場接駁","07:45","依行程安排於 07:45 搭接駁車。上車地點與機場航廈請依預約資料確認。","train"],
+["飛往台北","11:00","依原行程於 11:00 搭機飛往台北。請以航空公司機票確認航班、航廈及報到時間。","plane"]
+]]
+];
+const $=id=>document.getElementById(id);
+let day=0,active=-1;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function link(s){if(!s[4])return '';return '<a class="maplink" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(s[4])+'">開啟地圖搜尋 ↗</a>'}
+function show(i){day=i;active=-1;$('popup').hidden=true;const d=days[i];$('days').innerHTML=days.map((x,j)=>`<button class="${j===i?'active':''}" aria-pressed="${j===i}" data-day="${j}"><b>Day ${j+1}</b><span>${x[0]}</span></button>`).join('');
+$('heading').textContent=`Day ${i+1} · ${d[0]} · ${d[1]}`;$('area').textContent=d[2];
+$('stops').innerHTML=d[3].map((s,j)=>`<article class="stop" id="stop${j}"><button data-stop="${j}"><span class="num">${j+1}</span><span>${esc(s[0])}<br><span class="time">${esc(s[1]||'時間未定')}</span></span></button><div class="desc">${esc(s[2])}<div class="actions">${link(s)}</div></div></article>`).join('');
+draw(d[3]);}
+function openStop(j){let s=days[day][3][j];active=j;$('popTitle').textContent=s[0];$('popTime').textContent=`第 ${j+1} 站 · ${s[1]||'時間未定'}`;$('popDesc').textContent=s[2];$('popLink').innerHTML=link(s);$('popup').hidden=false;$('close').focus();}
+function closePop(){$('popup').hidden=true;if(active>=0){let b=$('pins').querySelector(`[data-stop="${active}"]`);if(b)b.focus();}}
+$('days').addEventListener('click',e=>{let b=e.target.closest('[data-day]');if(b)show(+b.dataset.day)});
+$('pins').addEventListener('click',e=>{let b=e.target.closest('[data-stop]');if(b)openStop(+b.dataset.stop)});
+$('stops').addEventListener('click',e=>{let b=e.target.closest('[data-stop]');if(b)openStop(+b.dataset.stop)});
+$('close').onclick=closePop;$('popup').onclick=e=>{if(e.target===$('popup'))closePop()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('popup').hidden)closePop()});
+// Original, locally rendered storybook illustrations. No remote assets or tracking.
+const ctx=$('art').getContext('2d');
+const ink='#304f57',red='#c65038',cream='#f8e6bd',blue='#397e88',gold='#e6ac58',green='#83a365';
+function poly(pts,fill,stroke=ink){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.strokeRect(x,y,w,h)}
+function arch(x,y,w,h,c){ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x,y+w/2);ctx.arc(x+w/2,y+w/2,w/2,Math.PI,0);ctx.lineTo(x+w,y+h);ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke()}
+function tree(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);rect(-3,-8,6,26,'#875c42');ctx.fillStyle=green;ctx.beginPath();ctx.ellipse(0,-20,17,25,0,0,7);ctx.fill();ctx.strokeStyle='#5e8055';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
+function building(type){ctx.lineJoin='round';
+if(type==='tower'){poly([[-39,0],[-13,-46],[-4,-105],[0,-143],[4,-105],[13,-46],[39,0],[22,0],[8,-29],[-8,-29],[-22,0]],red);rect(-21,-47,42,6,cream);rect(-12,-79,24,5,cream);ctx.strokeStyle=cream;ctx.lineWidth=2;for(let i=0;i<4;i++){let y=-20-i*18;ctx.beginPath();ctx.moveTo(-14+i*3,y);ctx.lineTo(14-i*3,y-15);ctx.stroke()}return}
+if(type==='tree'||type==='park'){for(let i=-2;i<=2;i++)tree(i*19,-15+(i%2)*8,1.1);return}
+if(type==='arch'||type==='bridge'){rect(-52,-53,104,53,cream);rect(-57,-60,114,8,gold);arch(-22,-40,44,40,'#8dc6c7');if(type==='bridge'){arch(-48,-24,18,24,'#8dc6c7');arch(30,-24,18,24,'#8dc6c7')}else{rect(-50,-70,100,10,cream)}return}
+if(type==='church'){rect(-47,-69,94,69,cream);rect(-47,-105,27,105,cream);rect(20,-105,27,105,cream);poly([[-49,-105],[-33,-124],[-18,-105]],blue);poly([[18,-105],[33,-124],[49,-105]],blue);arch(-12,-37,24,37,red);arch(-40,-91,13,22,ink);arch(27,-91,13,22,ink);ctx.fillStyle=blue;ctx.beginPath();ctx.arc(0,-58,11,0,7);ctx.fill();return}
+if(type==='train'||type==='plane'){rect(-52,-39,104,35,cream);poly([[-52,-39],[-36,-52],[33,-52],[52,-39]],blue);for(let i=0;i<5;i++)rect(-43+i*18,-34,13,13,blue);rect(-50,-12,100,5,red);return}
+let shop=['food','cafe','market','street','home','hotel'].includes(type);
+let w=shop?90:100,h=shop?65:75;rect(-w/2,-h,w,h,shop?'#edb17b':cream);poly([[-w/2-5,-h],[-w/2+12,-h-24],[w/2-12,-h-24],[w/2+5,-h]],blue);
+for(let r=0;r<2;r++)for(let c=0;c<4;c++)rect(-w/2+8+c*(w-12)/4,-h+10+r*21,11,13,'#53828b');
+arch(-9,-25,18,25,red);
+if(type==='food'||type==='cafe'||type==='market'){for(let i=0;i<8;i++)rect(-47+i*12,-28,12,8,i%2?cream:red)}
+if(type==='museum'){poly([[-53,-75],[0,-104],[53,-75]],gold);rect(-52,-75,104,6,cream)}
+}
+function draw(stops){
+let W=900,H=stops.length>4?1080:900;$('art').height=H;ctx.clearRect(0,0,W,H);ctx.fillStyle='#d9e8d7';ctx.fillRect(0,0,W,H);
+// subtle paper grain, deterministic
+for(let i=0;i<2600;i++){let x=(i*173+31)%900,y=(i*97+53)%H;ctx.fillStyle=i%2?'#ffffff25':'#5c735015';ctx.fillRect(x,y,2,2)}
+ctx.beginPath();ctx.moveTo(0,290);ctx.bezierCurveTo(240,190,360,480,570,365);ctx.bezierCurveTo(720,270,770,350,900,240);ctx.lineTo(900,370);ctx.bezierCurveTo(740,470,710,400,580,480);ctx.bezierCurveTo(340,600,200,330,0,420);ctx.closePath();ctx.fillStyle='#76bfc1';ctx.fill();
+ctx.strokeStyle='#b8e3d6';ctx.lineWidth=4;for(let i=0;i<24;i++){let x=(i*137)%850,y=320+(i*43)%110;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+18,y-3);ctx.stroke()}
+// layout in distinct spacious grid cells; order follows a serpentine path
+let n=stops.length,cols=2,rows=Math.ceil(n/cols);
+let positions=[];for(let i=0;i<n;i++){let r=Math.floor(i/cols),c=i%cols;if(r%2)c=cols-1-c;positions.push({x:(c+.5)*W/cols,y:(r+.5)*H/rows})}
+ctx.beginPath();positions.forEach((p,i)=>i?ctx.lineTo(p.x,p.y+35):ctx.moveTo(p.x,p.y+35));ctx.strokeStyle='#fff0c7';ctx.lineWidth=14;ctx.stroke();ctx.strokeStyle='#a97950';ctx.lineWidth=3;ctx.setLineDash([8,10]);ctx.stroke();ctx.setLineDash([]);
+positions.forEach((p,i)=>{
+let s=stops[i],scale=Math.min(1.65,(W/cols)/150,(H/rows)/190);
+ctx.save();ctx.translate(p.x,p.y+23);ctx.scale(scale,scale);building(s[3]);ctx.restore();
+let tx=p.x+Math.min(92,W/cols*.32),ty=p.y+20;tree(tx,ty,.75);
+});
+$('pins').innerHTML=positions.map((p,i)=>`<button class="pin" data-stop="${i}" style="left:${p.x/9}%;top:${(p.y+35)/H*100}%" aria-label="第${i+1}站 ${esc(stops[i][0])}">${i+1}</button>`).join('');
+// Canvas labels below each illustration; two lines for legibility.
+positions.forEach((p,i)=>{let s=stops[i],name=s[0],max=12;let chars=Array.from(name);let lines=[];while(chars.length)lines.push(chars.splice(0,max).join(''));if(lines.length>2)lines=[lines[0],lines[1].slice(0,max-1)+'…'];ctx.textAlign='center';ctx.font='bold 27px system-ui';ctx.fillStyle=ink;lines.forEach((t,k)=>ctx.fillText(t,p.x,p.y+80+k*31));});
+}
+show(0);
+</script></body></html>
