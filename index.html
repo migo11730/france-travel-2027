@@ -90,7 +90,8 @@ const mapImages={
 0:{src:'images/day1-0122.webp',alt:'1/22 蒙馬特繪本式行程地圖：蒙馬特B酒店、小丘廣場、Le Poulbot',pins:[[31.6,86.5],[58.5,34.4],[76.6,49.4]]},
 1:{src:'images/day2-0123.webp',alt:'1/23 巴黎繪本式行程地圖：巴黎鐵塔、戰神廣場、Popu Bistro à Pizza、凱旋門、香榭大道、L’Entrecôte de Paris',pins:[[22.9,77.7],[34.1,85.3],[51.8,85.2],[42.1,29.2],[60.6,37.7],[79.9,47.4]]},
 2:{src:'images/day3-0124.webp',alt:'1/24 巴黎繪本式行程地圖：羅浮宮、杜樂麗花園、Guli 中餐館、橘園美術館、Saigon Vietnam 8e',pins:[[82.8,61.0],[39.3,49.9],[63.2,35.4],[17.8,40.8],[12.9,20.9]]},
-3:{src:'images/day4-0125.webp',alt:'1/25 巴黎繪本式行程地圖：Magasin Sennelier、巴黎聖母院、瑪黑區、La Crème de Paris、Au Bourguignon du Marais',pins:[[11.7,87.3],[39.8,43.3],[66.7,23.6],[54.1,50.5],[83.3,15.4]]}
+3:{src:'images/day4-0125.webp',alt:'1/25 巴黎繪本式行程地圖：Magasin Sennelier、巴黎聖母院、瑪黑區、La Crème de Paris、Au Bourguignon du Marais',pins:[[11.7,87.3],[39.8,43.3],[66.7,23.6],[54.1,50.5],[83.3,15.4]]},
+4:{src:'images/day5-0126.webp',alt:'1/26 巴黎繪本式行程地圖：拉法葉百貨、春天百貨、法國鑄幣廠、Zakuro',pins:[[13.3,19.6],[36.8,13.5],[38.7,77.5],null,null,[63.4,32.4]]}
 };
 const $=id=>document.getElementById(id);
 let day=0,active=-1;
@@ -129,7 +130,7 @@ if(type==='museum'){poly([[-53,-75],[0,-104],[53,-75]],gold);rect(-52,-75,104,6,
 function draw(stops){
 const mi=mapImages[day],img=$('mapimg');$('map').classList.toggle('img',!!mi);
 if(mi){$('art').hidden=true;img.src=mi.src;img.alt=mi.alt;img.hidden=false;
-$('pins').innerHTML=mi.pins.map((p,i)=>`<button class="pin" data-stop="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="第${i+1}站 ${esc(stops[i][0])}">${i+1}</button>`).join('');return}
+$('pins').innerHTML=mi.pins.map((p,i)=>!p?'':`<button class="pin" data-stop="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="第${i+1}站 ${esc(stops[i][0])}">${i+1}</button>`).join('');return}
 img.hidden=true;img.removeAttribute('src');$('art').hidden=false;
 let W=900,H=stops.length>4?1080:900;$('art').height=H;ctx.clearRect(0,0,W,H);ctx.fillStyle='#d9e8d7';ctx.fillRect(0,0,W,H);
 // subtle paper grain, deterministic
