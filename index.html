@@ -22,9 +22,9 @@ const days=[
 ["1/23","巴黎","從巴黎鐵塔與戰神廣場出發，接著前往凱旋門及香榭大道。今日以巴黎經典地標與街景為主。",[
 ["巴黎鐵塔","","巴黎最具代表性的地標之一，鐵製塔身俯瞰塞納河。可從戰神廣場欣賞完整塔景。","tower","Tour Eiffel Paris"],
 ["戰神廣場 Champ de Mars","","鐵塔南側的長形綠地，適合散步與拍攝鐵塔。部分區域可能因活動或維護而管制。","park","Champ de Mars Paris"],
+["Popu Bistro à Pizza","午餐","以披薩為主的餐廳，適合安排輕鬆午餐。口味及每日供應以現場菜單為準。","food","Popu Bistro à Pizza Paris"],
 ["凱旋門","","紀念法國軍事歷史的拱門，位於戴高樂廣場中央。可欣賞放射狀大道與凱旋門雕刻。","arch","Arc de Triomphe Paris"],
 ["香榭大道","","連接凱旋門與協和廣場方向的著名大道。沿途有商店、咖啡館與寬闊人行道。","street","Avenue des Champs-Élysées Paris"],
-["Popu Bistro à Pizza","午餐","以披薩為主的餐廳，適合安排輕鬆午餐。口味及每日供應以現場菜單為準。","food","Popu Bistro à Pizza Paris"],
 ["L’Entrecôte de Paris","晚餐","原行程安排巴黎牛排晚餐。店家名稱與分店請依實際訂位資料確認。","food","L'Entrecôte de Paris Paris"]
 ]],
 ["1/24","巴黎","今日以羅浮宮、杜樂麗花園與橘園美術館為主。兩座美術館之間可穿過花園，留意預約入場時間。",[
@@ -87,7 +87,8 @@ const days=[
 ];
 // 指定日期改用圖片地圖：pins 為各站數字在圖上的位置（左 %, 上 %），順序對應當日行程
 const mapImages={
-0:{src:'images/day1-0122.webp',alt:'1/22 蒙馬特繪本式行程地圖：蒙馬特B酒店、小丘廣場、Le Poulbot',pins:[[31.6,86.5],[58.5,34.4],[76.6,49.4]]}
+0:{src:'images/day1-0122.webp',alt:'1/22 蒙馬特繪本式行程地圖：蒙馬特B酒店、小丘廣場、Le Poulbot',pins:[[31.6,86.5],[58.5,34.4],[76.6,49.4]]},
+1:{src:'images/day2-0123.webp',alt:'1/23 巴黎繪本式行程地圖：巴黎鐵塔、戰神廣場、Popu Bistro à Pizza、凱旋門、香榭大道、L’Entrecôte de Paris',pins:[[22.9,77.7],[34.1,85.3],[51.8,85.2],[42.1,29.2],[60.6,37.7],[79.9,47.4]]}
 };
 const $=id=>document.getElementById(id);
 let day=0,active=-1;
