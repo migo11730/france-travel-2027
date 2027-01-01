@@ -36,7 +36,7 @@ const days=[
 ]],
 ["1/25","巴黎","今日穿梭左岸、聖母院周邊與瑪黑區。從藝術材料店出發，體驗塞納河兩岸的街區風情。",[
 ["Magasin Sennelier","","左岸：塞納河以南的文藝與學術心臟地帶，聚集許多獨立書店、古董店與歷史咖啡館；行程起點 Magasin Sennelier 是創業於1887年的百年美術用品老店，曾為畢卡索與莫內調製專屬顏料。","street","Magasin Sennelier Paris"],
-["巴黎聖母院","","位於塞納河西堤島上的中世紀哥德式建築傑作，以宏偉的雙塔正面、精緻玫瑰花窗與飛扶壁聞名，經歷大火修復後已重新開放參觀。","church","Cathédrale Notre-Dame de Paris"],
+["巴黎聖母院","09:00 入場","位於塞納河西堤島上的中世紀哥德式建築傑作，以宏偉的雙塔正面、精緻玫瑰花窗與飛扶壁聞名，經歷大火修復後已重新開放參觀。","church","Cathédrale Notre-Dame de Paris"],
 ["La Crème de Paris","午餐","La Crème de Paris Notre-Dame：正對巴黎聖母院的經典法式可麗餅店，窗邊與戶外座位擁有絕佳教堂景觀，且提供無麩質選項。","food","1 Quai Saint-Michel, 75005 Paris","有機蕎麥鹹薄餅（如雞肉蘑菇芥末奶油口味）及榛果巧克力香蕉甜可麗餅、手作冰淇淋鬆餅。"],
 ["瑪黑區","","保留中世紀貴族宅邸與石板巷弄的歷史街區，如今是巴黎最具活力的潮流設計師選物店、藝廊與咖啡館聚集地。","street","Le Marais Paris"],
 ["Au Bourguignon du Marais","19:00 晚餐","瑪黑區著名的勃艮第料理餐酒館，提供100%勃艮第產區酒單，菜色道地濃郁。","food","Au Bourguignon du Marais Paris","勃艮第紅酒燉牛肉、紅酒水波蛋與勃艮第烤蝸牛。"]
@@ -103,7 +103,7 @@ let day=0,active=-1;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function link(s){if(!s[4])return '';return '<a class="maplink" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(s[4])+'">開啟地圖搜尋 ↗</a>'}
 function show(i){day=i;active=-1;$('popup').hidden=true;const d=days[i];$('days').innerHTML=days.map((x,j)=>`<button class="${j===i?'active':''}" aria-pressed="${j===i}" data-day="${j}"><b>Day ${j+1}</b><span>${x[0]}</span></button>`).join('');
-$('heading').textContent=`Day ${i+1} · ${d[0]} · ${d[1]}`;$('area').textContent=d[2];
+const [mo,da]=d[0].split('/').map(Number);const wd='星期'+'日一二三四五六'[new Date(2027,mo-1,da).getDay()];$('heading').textContent=`Day ${i+1} · ${d[0]} · ${wd} · ${d[1]}`;$('area').textContent=d[2];
 $('stops').innerHTML=d[3].map((s,j)=>`<article class="stop" id="stop${j}"><button data-stop="${j}"><span class="num">${j+1}</span><span>${esc(s[0])}<br><span class="time">${esc(s[1]||'時間未定')}</span></span></button><div class="desc">${esc(s[2])}${s[5]?`<div class="rec"><b>推薦餐點：</b>${esc(s[5])}</div>`:''}<div class="actions">${link(s)}</div></div></article>`).join('');
 draw(d[3]);}
 function openStop(j){let s=days[day][3][j];active=j;$('popTitle').textContent=s[0];$('popTime').textContent=`第 ${j+1} 站 · ${s[1]||'時間未定'}`;$('popDesc').textContent=s[2];$('popRec').innerHTML=s[5]?`<b>推薦餐點：</b>${esc(s[5])}`:'';$('popLink').innerHTML=link(s);$('popup').hidden=false;$('close').focus();}
