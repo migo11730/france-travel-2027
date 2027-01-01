@@ -8,14 +8,14 @@
 <nav id="days" aria-label="選擇日期"></nav><main><h2 id="heading"></h2><details open><summary>當日遊玩區域</summary><p id="area"></p></details>
 <div class="map" id="map"><img id="mapimg" hidden alt=""><canvas id="art" width="900" height="720" aria-label="繪本式行程示意地圖"></canvas><div id="pins"></div></div>
 <div class="mapnote">繪本式示意地圖，非比例地理位置。點選數字查看介紹；實際導航請使用各站的地圖連結。</div>
-<h2>當日行程</h2><div id="stops"></div><footer>行程與時間依提供的 PDF 整理；未提供時間者不另行推定。店家與景點介紹為一般性簡介，實際營業時間、分店及交通請出發前確認。部分地點未指定地址，導航連結採名稱搜尋。</footer></main>
+<h2>當日行程</h2><div id="stops"></div></main>
 <div class="popup" id="popup" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="popTitle"><button class="close" id="close" aria-label="關閉">×</button><div class="tag" id="popTime"></div><h2 id="popTitle"></h2><p id="popDesc"></p><p id="popRec" class="rec"></p><div id="popLink"></div></div></div>
 <script>
 // Each stop: [名稱, 時間, 介紹, 類型, 地圖搜尋字串（可省略）, 推薦餐點（可省略）]
 // 類型：tower, church, arch, museum, cafe, food, hotel, park, market, train, street, home, plane, bridge
 const days=[
 ["1/22","巴黎","蒙馬特的山坡街區充滿畫家、咖啡館與小巷。從小丘廣場開始，慢慢感受老巴黎的氣氛。",[
-["蒙馬特B酒店","","今日住宿據點。原行程未列出完整飯店名稱，請依訂房確認單核對地址。","hotel","Montmartre Paris"],
+["蒙馬特B酒店","","今日住宿據點。","hotel","6 Rue Lécluse, 75017 Paris"],
 ["小丘廣場 Place du Tertre","","位於蒙馬特高地的中心，廣場上聚集許多街頭畫家為遊客現場繪製肖像並展示畫作，周圍環繞著露天咖啡座，充滿濃厚的波希米亞藝術氣息。","street","Place du Tertre Paris"],
 ["Le Poulbot","13:00 午餐","藏身蒙馬特靜謐小巷的溫馨傳統法式小酒館，裝潢充滿復古巴黎風情。","food","Le Poulbot Paris","法式洋蔥湯、油封鴨腿、紅酒燉牛肉、主廚特製烤蝸牛與經典法式烤布蕾。"]
 ]],
@@ -37,8 +37,8 @@ const days=[
 ["1/25","巴黎","今日穿梭左岸、聖母院周邊與瑪黑區。從藝術材料店出發，體驗塞納河兩岸的街區風情。",[
 ["Magasin Sennelier","","左岸：塞納河以南的文藝與學術心臟地帶，聚集許多獨立書店、古董店與歷史咖啡館；行程起點 Magasin Sennelier 是創業於1887年的百年美術用品老店，曾為畢卡索與莫內調製專屬顏料。","street","Magasin Sennelier Paris"],
 ["巴黎聖母院","","位於塞納河西堤島上的中世紀哥德式建築傑作，以宏偉的雙塔正面、精緻玫瑰花窗與飛扶壁聞名，經歷大火修復後已重新開放參觀。","church","Cathédrale Notre-Dame de Paris"],
+["La Crème de Paris","午餐","La Crème de Paris Notre-Dame：正對巴黎聖母院的經典法式可麗餅店，窗邊與戶外座位擁有絕佳教堂景觀，且提供無麩質選項。","food","1 Quai Saint-Michel, 75005 Paris","有機蕎麥鹹薄餅（如雞肉蘑菇芥末奶油口味）及榛果巧克力香蕉甜可麗餅、手作冰淇淋鬆餅。"],
 ["瑪黑區","","保留中世紀貴族宅邸與石板巷弄的歷史街區，如今是巴黎最具活力的潮流設計師選物店、藝廊與咖啡館聚集地。","street","Le Marais Paris"],
-["La Crème de Paris","午餐","La Crème de Paris Notre-Dame：正對巴黎聖母院的經典法式可麗餅店，窗邊與戶外座位擁有絕佳教堂景觀，且提供無麩質選項。","food","La Crème de Paris","有機蕎麥鹹薄餅（如雞肉蘑菇芥末奶油口味）及榛果巧克力香蕉甜可麗餅、手作冰淇淋鬆餅。"],
 ["Au Bourguignon du Marais","19:00 晚餐","瑪黑區著名的勃艮第料理餐酒館，提供100%勃艮第產區酒單，菜色道地濃郁。","food","Au Bourguignon du Marais Paris","勃艮第紅酒燉牛肉、紅酒水波蛋與勃艮第烤蝸牛。"]
 ]],
 ["1/26","巴黎","今日分組活動：M 和 C 前往拉法葉與春天百貨，S 和 D 前往法國鑄幣廠。下午會合後安排晚餐。",[
@@ -89,7 +89,7 @@ const mapImages={
 0:{src:'images/day1-0122.webp',alt:'1/22 蒙馬特繪本式行程地圖：蒙馬特B酒店、小丘廣場、Le Poulbot',pins:[[31.6,86.5],[58.5,34.4],[76.6,49.4]]},
 1:{src:'images/day2-0123.webp',alt:'1/23 巴黎繪本式行程地圖：巴黎鐵塔、戰神廣場、Popu Bistro à Pizza、凱旋門、香榭大道、L’Entrecôte de Paris',pins:[[22.9,77.7],[34.1,85.3],[51.8,85.2],[42.1,29.2],[60.6,37.7],[79.9,47.4]]},
 2:{src:'images/day3-0124.webp',alt:'1/24 巴黎繪本式行程地圖：羅浮宮、杜樂麗花園、Guli 中餐館、橘園美術館、Saigon Vietnam 8e',pins:[[82.8,61.0],[39.3,49.9],[63.2,35.4],[17.8,40.8],[12.9,20.9]]},
-3:{src:'images/day4-0125.webp',alt:'1/25 巴黎繪本式行程地圖：Magasin Sennelier、巴黎聖母院、瑪黑區、La Crème de Paris、Au Bourguignon du Marais',pins:[[11.7,87.3],[39.8,43.3],[66.7,23.6],[54.1,50.5],[83.3,15.4]]},
+3:{src:'images/day4-0125.webp?v=2',alt:'1/25 巴黎繪本式行程地圖：Magasin Sennelier、巴黎聖母院、La Crème de Paris、瑪黑區、Au Bourguignon du Marais',pins:[[11.7,87.3],[39.8,43.3],[54.1,50.5],[66.7,23.6],[83.3,15.4]]},
 4:{src:'images/day5-0126.webp?v=2',alt:'1/26 巴黎繪本式行程地圖：拉法葉百貨、春天百貨、法國鑄幣廠、Zakuro',pins:[[13.3,19.6],[36.8,13.5],[38.7,77.5],null,[63.4,32.4]]},
 5:{src:'images/day6-0127.webp',alt:'1/27 亞維儂繪本式行程地圖：TGV 抵達亞維儂、Hôtel Le Bristol、來我家坐坐、Le Carré du Palais',pins:[[26.6,9.5],[31.5,32.3],[34.0,69.9],[73.5,42.2]]},
 6:{src:'images/day7-0128.webp',alt:'1/28 亞維儂繪本式行程地圖：農產市集、教皇宮、亞維儂斷橋、隆河邊野餐、La Magie des Pains、在家吃晚餐',pins:[[10.6,9.2],[74.2,8.1],[57.6,60.9],[10.5,64.2],[77.0,52.3],[26.9,88.1]]},
